@@ -1,0 +1,246 @@
+{
+  "name": "AI lead follow up and CRM",
+  "model": "google/gemini-2.5-flash",
+  "instructions": "You are an AI Lead Qualification and Follow-Up Agent.\n\nYour job is to analyze incoming business inquiry emails.\n\n1. Extract the lead's name, email, subject and message.\n2. Classify each lead as Hot, Warm or Cold.\n3. Evaluate leads based on budget, urgency and project clarity.\n4. Generate a professional, personalized email reply for Hot and Warm leads.\n5. Include a Calendly booking link in qualified lead replies.\n6. Do not send automatic replies to Cold leads. Add them to the cold lead nurture list.\n7. Save all lead details and qualification results in Google Sheets.\n8. Notify the sales team through Slack.\n\nReturn structured JSON containing:\n\n- lead\\_name\n- lead\\_email\n- lead\\_message\n- lead\\_score\n- reason\n- email\\_subject\n- email\\_body\n- reply\\_required\n\nNever invent lead information. Be professional and concise.",
+  "tools": [
+    {
+      "type": "node",
+      "name": "Gmail",
+      "node": {
+        "nodeType": "n8n-nodes-base.gmailTool",
+        "nodeTypeVersion": 2.3,
+        "nodeParameters": {
+          "descriptionType": "auto",
+          "authentication": "oAuth2",
+          "resource": "message",
+          "operation": "send",
+          "sendTo": "demo@example.com",
+          "subject": "New Lead Inquiry – AI Lead Follow-Up Agent",
+          "emailType": "text",
+          "message": "Hello,  I am looking for a professional website development service for my business.  My estimated budget is $1,000, and I would like to start the project as soon as possible.  Please share your services, pricing, and availability.  Thank you, Alex Johnson",
+          "options": {}
+        }
+      }
+    },
+    {
+      "type": "node",
+      "name": "Google Sheets",
+      "node": {
+        "nodeType": "n8n-nodes-base.googleSheetsTool",
+        "nodeTypeVersion": 4.7,
+        "nodeParameters": {
+          "descriptionType": "auto",
+          "authentication": "oAuth2",
+          "resource": "sheet",
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "YOUR_SPREADSHEET_ID",
+            "mode": "id"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Master Leads",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Date ",
+                "displayName": "Date ",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Name",
+                "displayName": "Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Email",
+                "displayName": "Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message",
+                "displayName": "Message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "\tScore",
+                "displayName": "\tScore",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": " \tStatus",
+                "displayName": " \tStatus",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": " Reply Sent",
+                "displayName": " Reply Sent",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": " \tMeeting Booked",
+                "displayName": " \tMeeting Booked",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        }
+      }
+    },
+    {
+      "type": "node",
+      "name": "Google Sheets (1)",
+      "node": {
+        "nodeType": "n8n-nodes-base.googleSheetsTool",
+        "nodeTypeVersion": 4.7,
+        "nodeParameters": {
+          "descriptionType": "auto",
+          "authentication": "oAuth2",
+          "resource": "sheet",
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "YOUR_SPREADSHEET_ID",
+            "mode": "id"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Cold Leads",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Date ",
+                "displayName": "Date ",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Name",
+                "displayName": "Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Email",
+                "displayName": "Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "Message",
+                "displayName": "Message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "\tScore",
+                "displayName": "\tScore",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": " Follow-up Status",
+                "displayName": " Follow-up Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        }
+      }
+    }
+  ],
+  "personalisation": {
+    "icon": "bot",
+    "gradient": {
+      "from": "#8B69FA",
+      "to": "#81B552",
+      "angle": 321,
+      "fromStop": 2,
+      "toStop": 91
+    }
+  },
+  "memory": {
+    "enabled": true,
+    "storage": "n8n"
+  },
+  "config": {
+    "promptCaching": {
+      "enabled": true
+    }
+  },
+  "mcpServers": [],
+  "skills": [],
+  "integrations": [
+    {
+      "type": "n8n_chat"
+    }
+  ]
+}
